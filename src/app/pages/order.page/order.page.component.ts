@@ -14,6 +14,7 @@ import { UpdateOrderShipmentComponent } from '../../components/dialog/update-ord
 import { Address } from '../../models/address';
 import { ViewOrderMapComponent } from '../../components/dialog/view-order-map/view-order-map.component';
 import { UploadShipmentDocumentComponent } from '../../components/dialog/upload-shipment-document/upload-shipment-document.component';
+import { ViewShipmentDocumentsComponent } from '../../components/dialog/view-shipment-documents/view-shipment-documents.component';
 
 @Component({
   selector: 'app-order.page',
@@ -54,12 +55,14 @@ export class OrderPageComponent implements OnInit, OnDestroy {
       headerName: "Actions",
       cellRenderer: OrderTableActionsComponent,
       minWidth: 720,
+      autoHeight: true,
       sortable: false,
       resizable: false,
       cellRendererParams: {
         onDeleteOrder: (data: Order) => this.deleteOrder(data),
         onEditOrder: (data: Order) => this.updateOrder(data),
         onViewOrderRoute: (data: Order) => this.viewOrderShipmentRoute(data),
+        onViewShipmentDocuments: (data: Order) => this.viewShipmentDocuments(data),
         onUploadShipmentDocument: (data: Order) => this.uploadShipmentDocument(data)
       }
     }
@@ -170,6 +173,14 @@ export class OrderPageComponent implements OnInit, OnDestroy {
           this._snackbar.open('Shipment documents uploaded successfully.');
         }
       });
+  }
+
+  public viewShipmentDocuments(orderData: Order) {
+    this.uploadShipmentDocumentDialog.open(ViewShipmentDocumentsComponent, {
+      data: orderData,
+      width: 'min(860px, 96vw)',
+      maxHeight: '90vh'
+    });
   }
 
   private async refreshOrders(): Promise<void> {

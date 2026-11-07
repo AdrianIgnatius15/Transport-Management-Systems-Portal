@@ -1,9 +1,18 @@
 .action-container {
     display: flex;
     align-items: center;
-    flex-direction: column;
-    height: 50%;
+    justify-content: flex-start;
+    flex-direction: row;
+    width: 100%;
+    height: auto;
     gap: 4px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     overflow: visible;
+}
+
+.action-container button {
+    flex: 0 0 auto;
+    min-height: 32px;
+    padding-inline: 8px;
+    white-space: nowrap;
 }

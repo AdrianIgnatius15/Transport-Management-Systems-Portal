@@ -31,6 +31,10 @@ export class OrderTableActionsComponent implements ICellRendererAngularComp {
     this.params.onViewOrderRoute(this.params.data);
   }
 
+  onViewShipmentDocuments() {
+    this.params.onViewShipmentDocuments(this.params.data);
+  }
+
   onUploadShipmentDocument() {
     this.params.onUploadShipmentDocument(this.params.data);
   }
