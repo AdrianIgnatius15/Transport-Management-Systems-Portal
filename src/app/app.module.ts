@@ -64,6 +64,7 @@ import { OrderTableActionsComponent } from './components/order-table-actions/ord
 import { SnackbarComponent } from './components/snackbar/snackbar.component';
 import { UpdateOrderShipmentComponent } from './components/dialog/update-order-shipment/update-order-shipment.component';
 import { ViewOrderMapComponent } from './components/dialog/view-order-map/view-order-map.component';
+import { UploadShipmentDocumentComponent } from './components/dialog/upload-shipment-document/upload-shipment-document.component';
 
 const localhostURLCondition = createInterceptorCondition<IncludeBearerTokenCondition>({
   urlPattern: /^(http:\/\/localhost:(5181|5230))(\/.*)?$/i
@@ -116,7 +117,8 @@ ModuleRegistry.registerModules([
     OrderTableActionsComponent,
     SnackbarComponent,
     UpdateOrderShipmentComponent,
-    ViewOrderMapComponent
+    ViewOrderMapComponent,
+    UploadShipmentDocumentComponent
   ],
   imports: [
     BrowserModule,
