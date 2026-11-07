@@ -1,0 +1,57 @@
+<h2 mat-dialog-title class="dialog-title">Shipment Documents</h2>
+
+<mat-dialog-content class="dialog-content">
+	<div class="order-caption">
+		<span>Order number</span>
+		<strong>{{ order.orderNumber }}</strong>
+	</div>
+
+	<div *ngIf="!order.documents.length" class="empty-state">
+		<h3>No documents uploaded</h3>
+		<p>Documents uploaded for this shipment will appear here.</p>
+	</div>
+
+	<div *ngIf="order.documents.length" class="viewer-layout">
+		<nav class="document-list" aria-label="Shipment documents">
+			<button
+				*ngFor="let document of order.documents"
+				type="button"
+				class="document-item"
+				[class.selected]="selectedDocument?.id === document.id"
+				(click)="selectDocument(document)">
+				<strong>{{ document.fileName }}</strong>
+				<span>{{ document.documentType }}<ng-container *ngIf="document.createdAt"> · {{ document.createdAt | date:'mediumDate' }}</ng-container></span>
+			</button>
+		</nav>
+
+		<section class="preview-panel" aria-live="polite">
+			<ng-container *ngIf="selectedDocument as document">
+				<div class="preview-header">
+					<div class="preview-file-name">
+						<h3>{{ document.fileName }}</h3>
+						<span>{{ document.documentType }}</span>
+					</div>
+					<a *ngIf="documentUrl" [href]="documentUrl" target="_blank" rel="noopener noreferrer">Open original</a>
+				</div>
+
+				<p *ngIf="loadingUrl" class="viewer-message" role="status">Preparing secure document link...</p>
+				<p *ngIf="errorMessage" class="viewer-error" role="alert">{{ errorMessage }}</p>
+
+				<div *ngIf="documentUrl && isPdf(document) && previewUrl" class="preview-frame">
+					<iframe [src]="previewUrl" [title]="'Preview of ' + document.fileName"></iframe>
+				</div>
+				<div *ngIf="documentUrl && isImage(document)" class="image-preview">
+					<img [src]="documentUrl" [alt]="'Preview of ' + document.fileName">
+				</div>
+				<div *ngIf="documentUrl && !isPdf(document) && !isImage(document)" class="empty-state format-message">
+					<h3>Preview unavailable</h3>
+					<p>This file type can’t be previewed in the browser. Open the original file to view or download it.</p>
+				</div>
+			</ng-container>
+		</section>
+	</div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions">
+	<button mat-button type="button" (click)="close()">Close</button>
+</mat-dialog-actions>
