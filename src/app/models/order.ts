@@ -1,6 +1,7 @@
 import { Address } from "./address";
 import { OrderStatus } from "./enums/order-status";
 import { Shipment } from "./shipment";
+import { ShipmentDocument } from "./document";
 
 export class Order {
     id: string = "";
@@ -13,6 +14,7 @@ export class Order {
     deliveryAddressId: string = "";
     deliveryAddress: Address = new Address();
     shipments: Shipment[] = [];
+    documents: ShipmentDocument[] = [];
     createdAt?: Date;
     updatedAt?: Date;
 }
