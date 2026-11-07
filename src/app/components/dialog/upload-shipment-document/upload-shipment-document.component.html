@@ -1,0 +1,50 @@
+<h2 mat-dialog-title class="dialog-title">Upload Shipment Documents</h2>
+
+<mat-dialog-content class="dialog-content">
+	<div class="order-info">
+		<div class="order-detail">
+			<span class="info-label">Order number</span>
+			<strong>{{ order.orderNumber }}</strong>
+		</div>
+		<div class="order-detail">
+			<span class="info-label">Client</span>
+			<strong>{{ order.clientId }}</strong>
+		</div>
+	</div>
+
+	<div class="upload-area"
+		 [class.is-dragging]="isDragging"
+		 (drop)="onDrop($event)"
+		 (dragover)="onDragOver($event)"
+		 (dragleave)="onDragLeave()">
+		<p class="upload-heading">Drop shipment files here</p>
+		<p class="upload-hint">or select files from your device</p>
+		<label class="browse-button">
+			Browse files
+			<input type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg" multiple (change)="onFileSelected($event)" [disabled]="uploading">
+		</label>
+		<p class="file-types">PDF, Word, Excel, and image files</p>
+	</div>
+
+	<div *ngIf="files.length > 0" class="file-list">
+		<div class="file-list-heading">Selected files <span>{{ files.length }}</span></div>
+		<ul>
+			<li *ngFor="let file of files; let i = index">
+				<div class="file-details">
+					<strong>{{ file.name }}</strong>
+					<span>{{ file.size | number }} bytes</span>
+				</div>
+				<button mat-button color="warn" (click)="removeFile(i)" [disabled]="uploading">Remove</button>
+			</li>
+		</ul>
+	</div>
+
+	<p *ngIf="uploading" class="upload-status" role="status">Uploading {{ files.length }} file(s)...</p>
+	<p *ngIf="uploadMessage" class="upload-success" role="status">{{ uploadMessage }}</p>
+	<p *ngIf="uploadError" class="upload-error" role="alert">{{ uploadError }}</p>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end" class="dialog-actions">
+	<button mat-button type="button" (click)="close()" [disabled]="uploading">{{ uploadMessage ? 'Close' : 'Cancel' }}</button>
+	<button mat-raised-button color="primary" type="button" (click)="uploadFiles()" [disabled]="files.length === 0 || uploading">{{ uploading ? 'Uploading...' : 'Upload files' }}</button>
+</mat-dialog-actions>
