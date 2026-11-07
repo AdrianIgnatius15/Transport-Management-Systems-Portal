@@ -13,6 +13,7 @@ import { CreateOrderShipmentComponent } from '../../components/dialog/create-ord
 import { UpdateOrderShipmentComponent } from '../../components/dialog/update-order-shipment/update-order-shipment.component';
 import { Address } from '../../models/address';
 import { ViewOrderMapComponent } from '../../components/dialog/view-order-map/view-order-map.component';
+import { UploadShipmentDocumentComponent } from '../../components/dialog/upload-shipment-document/upload-shipment-document.component';
 
 @Component({
   selector: 'app-order.page',
@@ -58,7 +59,8 @@ export class OrderPageComponent implements OnInit, OnDestroy {
       cellRendererParams: {
         onDeleteOrder: (data: Order) => this.deleteOrder(data),
         onEditOrder: (data: Order) => this.updateOrder(data),
-        onViewOrderRoute: (data: Order) => this.viewOrderShipmentRoute(data)
+        onViewOrderRoute: (data: Order) => this.viewOrderShipmentRoute(data),
+        onUploadShipmentDocument: (data: Order) => this.uploadShipmentDocument(data)
       }
     }
   ];
@@ -84,7 +86,8 @@ export class OrderPageComponent implements OnInit, OnDestroy {
     private readonly updateUserProfileDialog: MatDialog,
     private readonly createShipmentOrderDialog: MatDialog,
     private readonly updateShipmentOrderDialog: MatDialog,
-    private readonly viewOrderMapDialog: MatDialog
+    private readonly viewOrderMapDialog: MatDialog,
+    private readonly uploadShipmentDocumentDialog: MatDialog
   ) {}
 
   async ngOnInit(): Promise<void> {
@@ -150,6 +153,39 @@ export class OrderPageComponent implements OnInit, OnDestroy {
       width: 'min(720px, 95vw)',
       maxHeight: '90vh'
     });
+  }
+
+  public uploadShipmentDocument(orderData: Order) {
+    const dialogRef = this.uploadShipmentDocumentDialog.open(UploadShipmentDocumentComponent, {
+      data: orderData,
+      width: 'min(560px, 94vw)',
+      maxHeight: '90vh'
+    });
+
+    dialogRef.afterClosed()
+      .pipe(takeUntil(this.destroyServiceSubscribeFlag))
+      .subscribe(uploaded => {
+        if (uploaded) {
+          this.refreshOrders();
+          this._snackbar.open('Shipment documents uploaded successfully.');
+        }
+      });
+  }
+
+  private async refreshOrders(): Promise<void> {
+    const user = await this.userProfileSvc.getUserProfile();
+    if (user === null) return;
+
+    this.isDataLoadingFlag.set(true);
+    this.orderService.getAllOrdersByShipperIdPaginated(user.id ?? '', { pageNumber: 1, pageSize: 5 })
+      .pipe(takeUntil(this.destroyServiceSubscribeFlag))
+      .subscribe({
+        next: paginatedOrders => {
+          this.orders = [...paginatedOrders.items];
+          this.isDataLoadingFlag.set(false);
+        },
+        error: () => this.isDataLoadingFlag.set(false)
+      });
   }
 
   public deleteOrder(dataToDelete: Order) {
