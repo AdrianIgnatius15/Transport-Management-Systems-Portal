@@ -9,10 +9,10 @@ export class Order {
     orderNumber: string = "";
     status: OrderStatus = OrderStatus.CREATED;
     priority: string = "";
-    shipmentAddressId: string = "";
-    shipmentAddress: Address = new Address();
-    deliveryAddressId: string = "";
-    deliveryAddress: Address = new Address();
+    originAddressId: string = "";
+    originAddress: Address = new Address();
+    destinationAddressId: string = "";
+    destinationAddress: Address = new Address();
     shipments: Shipment[] = [];
     documents: ShipmentDocument[] = [];
     createdAt?: Date;
