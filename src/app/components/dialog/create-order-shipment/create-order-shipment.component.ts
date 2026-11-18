@@ -39,7 +39,7 @@ export class CreateOrderShipmentComponent implements OnInit, OnDestroy {
       priority: ['', Validators.required],
       
       // Shipment Address (Origin) Form Group
-      shipmentAddress: this.formBuilder.group({
+      originAddress: this.formBuilder.group({
         id: [''],
         line1: ['', Validators.required],
         line2: [''],
@@ -52,7 +52,7 @@ export class CreateOrderShipmentComponent implements OnInit, OnDestroy {
       }),
 
       // Delivery Address (Destination) Form Group
-      deliveryAddress: this.formBuilder.group({
+      destinationAddress: this.formBuilder.group({
         id: [''],
         line1: ['', Validators.required],
         line2: [''],
@@ -70,8 +70,8 @@ export class CreateOrderShipmentComponent implements OnInit, OnDestroy {
 
     this.addShipment();
 
-    this.setupAutoCompleteForShipmentAddress();
-    this.setupAutoCompleteForDeliveryAddress();
+    this.setupAutoCompleteFororiginAddress();
+    this.setupAutoCompleteFordestinationAddress();
   }
 
   // Getters for convenient FormArray iterative templates parsing
@@ -121,8 +121,8 @@ export class CreateOrderShipmentComponent implements OnInit, OnDestroy {
     }
   }
 
-  private setupAutoCompleteForShipmentAddress() {
-    this.filteredLocationsForShipment = this.orderForm.get('shipmentAddress.line1')!.valueChanges.pipe(
+  private setupAutoCompleteFororiginAddress() {
+    this.filteredLocationsForShipment = this.orderForm.get('originAddress.line1')!.valueChanges.pipe(
       debounceTime(500),
       distinctUntilChanged(),
       filter(val => typeof val === 'string' && val.length > 3),
@@ -135,8 +135,8 @@ export class CreateOrderShipmentComponent implements OnInit, OnDestroy {
     );
   }
 
-  private setupAutoCompleteForDeliveryAddress() {
-    this.filteredLocationsForDelivery = this.orderForm.get('deliveryAddress.line1')!.valueChanges.pipe(
+  private setupAutoCompleteFordestinationAddress() {
+    this.filteredLocationsForDelivery = this.orderForm.get('destinationAddress.line1')!.valueChanges.pipe(
       debounceTime(500),
       distinctUntilChanged(),
       filter(val => typeof val === 'string' && val.length > 3),
@@ -156,15 +156,15 @@ export class CreateOrderShipmentComponent implements OnInit, OnDestroy {
     return loc ? loc.display_name : '';
   }
 
-  public onShipmentAddressSelected(event: any) {
-    this.patchAddressFields(event.option.value, 'shipmentAddress');
+  public onoriginAddressSelected(event: any) {
+    this.patchAddressFields(event.option.value, 'originAddress');
   }
 
-  public onDeliveryAddressSelected(event: any) {
-    this.patchAddressFields(event.option.value, 'deliveryAddress');
+  public ondestinationAddressSelected(event: any) {
+    this.patchAddressFields(event.option.value, 'destinationAddress');
   }
 
-  private patchAddressFields(selected: any, targetFormGroup: 'shipmentAddress' | 'deliveryAddress') {
+  private patchAddressFields(selected: any, targetFormGroup: 'originAddress' | 'destinationAddress') {
     const address = selected.address;
     const houseNumber = address?.house_number || '';
     const road = address?.road || '';
@@ -198,8 +198,8 @@ export class CreateOrderShipmentComponent implements OnInit, OnDestroy {
         orderNumber: uuidv4(),
         priority: formValue.priority,
         status: OrderStatus.CREATED,
-        shipmentAddress: { ...formValue.shipmentAddress },
-        deliveryAddress: { ...formValue.deliveryAddress },
+        originAddress: { ...formValue.originAddress },
+        destinationAddress: { ...formValue.destinationAddress },
         shipments: formValue.shipments.map((s: any) => {
           const shipment: Shipment = {
             id: s.id || '',

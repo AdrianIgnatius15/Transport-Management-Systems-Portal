@@ -37,14 +37,14 @@ export class OrderPageComponent implements OnInit, OnDestroy {
     },
     { field: "priority" },
     { 
-      field: "shipmentAddress",
+      field: "originAddress",
       valueFormatter: (params) => this.formatAddress(params.value),
       autoHeight: true,
       wrapText: true,
       minWidth: 220
     },
     { 
-      field: "deliveryAddress",
+      field: "destinationAddress",
       valueFormatter: (params) => this.formatAddress(params.value),
       autoHeight: true,
       wrapText: true,

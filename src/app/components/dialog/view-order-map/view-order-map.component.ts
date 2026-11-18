@@ -40,7 +40,7 @@ export class ViewOrderMapComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.loadingMapAndRouteFlag.set(true);
-    this.locationService.getRoutesFromGraphhoper(this.data.shipmentAddress, this.data.deliveryAddress)
+    this.locationService.getRoutesFromGraphhoper(this.data.originAddress, this.data.destinationAddress)
       .pipe(takeUntil(this.destroyFlagSubject))
       .subscribe(locationRoute => {
         this.locationRoute = JSON.parse(JSON.stringify(locationRoute));

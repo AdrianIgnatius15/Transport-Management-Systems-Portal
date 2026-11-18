@@ -152,8 +152,8 @@ export class UpdateOrderShipmentComponent implements OnInit {
         receiverAddress: this.receiverAddressForm.value
       };
 
-      this.data.shipmentAddress = JSON.parse(JSON.stringify(this.senderAddressForm.value));
-      this.data.deliveryAddress = JSON.parse(JSON.stringify(this.receiverAddressForm.value));
+      this.data.originAddress = JSON.parse(JSON.stringify(this.senderAddressForm.value));
+      this.data.destinationAddress = JSON.parse(JSON.stringify(this.receiverAddressForm.value));
 
       this.orderService.updateOrder(this.data.id, this.data)
         .subscribe(value => {
