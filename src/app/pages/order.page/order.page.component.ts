@@ -4,7 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { UpdateUserProfileComponent } from '../../components/dialog/update-user-profile/update-user-profile.component';
 import { OrderService } from '../../services/order.service';
 import { Order } from '../../models/order';
-import { Subject, takeUntil } from 'rxjs';
+import { finalize, Subject, takeUntil } from 'rxjs';
 import { themeMaterial, type ColDef } from "ag-grid-community";
 import { TableCustomNoRowsOverlayComponent } from '../../components/table-custom-no-rows-overlay/table-custom-no-rows-overlay.component';
 import { OrderTableActionsComponent } from '../../components/order-table-actions/order-table-actions.component';
@@ -113,16 +113,7 @@ export class OrderPageComponent implements OnInit, OnDestroy {
                 }
               );
             } else {
-              this.isDataLoadingFlag.set(true);
-              this.orderService.getAllOrdersByShipperIdPaginated(user.id ?? "", { pageNumber: 1, pageSize: 5 })
-                  .pipe(takeUntil(this.destroyServiceSubscribeFlag))
-                .subscribe(paginatedOrders => {
-                  if (paginatedOrders) {
-                    this.isDataLoadingFlag.set(false);
-                  }
-
-                  this.orders = JSON.parse(JSON.stringify(paginatedOrders.items));
-                });
+              void this.refreshOrders();
             }
           }
         });
@@ -136,18 +127,26 @@ export class OrderPageComponent implements OnInit, OnDestroy {
         width: 'min(1000px, 96vw)',
         maxHeight: '92vh'
       });
-      createShipmentDialog.afterClosed().subscribe(data => {
-        if (data) {
-          this.orders = [...this.orders, data];
-        }
-      })
+      createShipmentDialog.afterClosed()
+        .pipe(takeUntil(this.destroyServiceSubscribeFlag))
+        .subscribe(data => {
+          if (data) {
+            void this.refreshOrders();
+          }
+        });
     }
   }
 
   public updateOrder(dataToUpdate: Order) {
     this.updateShipmentOrderDialog.open(UpdateOrderShipmentComponent, {
       data: dataToUpdate 
-    });
+    }).afterClosed()
+      .pipe(takeUntil(this.destroyServiceSubscribeFlag))
+      .subscribe(updatedOrder => {
+        if (updatedOrder) {
+          void this.refreshOrders();
+        }
+      });
   }
 
   public viewOrderShipmentRoute(orderData: Order) {
@@ -189,25 +188,28 @@ export class OrderPageComponent implements OnInit, OnDestroy {
 
     this.isDataLoadingFlag.set(true);
     this.orderService.getAllOrdersByShipperIdPaginated(user.id ?? '', { pageNumber: 1, pageSize: 5 })
-      .pipe(takeUntil(this.destroyServiceSubscribeFlag))
+      .pipe(
+        takeUntil(this.destroyServiceSubscribeFlag),
+        finalize(() => this.isDataLoadingFlag.set(false))
+      )
       .subscribe({
         next: paginatedOrders => {
           this.orders = [...paginatedOrders.items];
-          this.isDataLoadingFlag.set(false);
-        },
-        error: () => this.isDataLoadingFlag.set(false)
+        }
       });
   }
 
   public deleteOrder(dataToDelete: Order) {
     console.info("Order delete", dataToDelete);
-    this.orderService.deleteOrder(dataToDelete).subscribe({
-      next: () => {
-        console.log("Order deleted");
-        this.orders = this.orders.filter(order => order.id === dataToDelete.id);
-        this._snackbar.open(`The order shipment ID ${dataToDelete.id} has been deleted`);
-      }
-    })
+    this.orderService.deleteOrder(dataToDelete)
+      .pipe(takeUntil(this.destroyServiceSubscribeFlag))
+      .subscribe({
+        next: () => {
+          console.log("Order deleted");
+          void this.refreshOrders();
+          this._snackbar.open(`The order shipment ID ${dataToDelete.id} has been deleted`);
+        }
+      });
   }
 
   private formatAddress(address: Address): string {
